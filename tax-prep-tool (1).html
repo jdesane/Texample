@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tax Prep Tool — Household Filing Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #141c2e;
+    --navy-mid: #1a2540;
+    --navy-light: #223058;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-pale: #f5e6c0;
+    --red: #e05252;
+    --green: #4caf82;
+    --white: #c8d4e8;
+    --muted: #7a8ba0;
+    --border: rgba(201,168,76,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #141c2e 0%, #1e2e4a 50%, #141c2e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 36px 40px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    background: var(--gold);
+    color: var(--navy);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .tax-year-badge {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .header h1 span { color: var(--gold); }
+  .header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 300;
+    max-width: 520px;
+  }
+  .profiles-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .profile-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 6px 14px 6px 8px;
+    font-size: 0.82rem;
+  }
+  .profile-icon {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .fire-icon { background: rgba(224,82,82,0.2); }
+  .ins-icon { background: rgba(76,175,130,0.2); }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: var(--navy-mid);
+    padding: 14px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .step-pills {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    overflow-x: auto;
+  }
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .step-pill.done { background: rgba(76,175,130,0.15); border-color: rgba(76,175,130,0.3); color: var(--green); }
+  .step-pill.active { background: rgba(201,168,76,0.15); border-color: var(--gold); color: var(--gold); }
+  .step-pill.pending { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); color: var(--muted); }
+  .step-pill:hover { opacity: 0.85; }
+  .step-num {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+  }
+  .done .step-num { background: var(--green); color: var(--navy); }
+  .active .step-num { background: var(--gold); color: var(--navy); }
+  .pending .step-num { background: rgba(255,255,255,0.08); color: var(--muted); }
+  .progress-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    min-height: calc(100vh - 200px);
+  }
+
+  .content {
+    padding: 32px 40px;
+    border-right: 1px solid var(--border);
+    background: var(--navy);
+  }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .section-title h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .section-title p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* TABS */
+  .tab-nav {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .tab-btn {
+    padding: 8px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    margin-bottom: -1px;
+  }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-btn:hover:not(.active) { color: var(--white); }
+
+  .tab-panel { display: none; background: var(--navy); }
+  .tab-panel.active { display: block; background: var(--navy); }
+
+  /* FORM GROUPS */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.full { grid-template-columns: 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field.span-2 { grid-column: span 2; }
+
+  label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #8faabf;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  label .tag {
+    display: inline-block;
+    background: rgba(201,168,76,0.15);
+    color: var(--gold-light);
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 2px;
+    margin-left: 5px;
+    letter-spacing: 0.5px;
+    vertical-align: middle;
+  }
+  label .tag.fire { background: rgba(224,82,82,0.15); color: #e8867a; }
+  label .tag.ins { background: rgba(76,175,130,0.15); color: #80d4b0; }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  select {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 9px 12px;
+    color: #dce8f5;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.06);
+  }
+  input::placeholder { color: rgba(138,150,168,0.5); }
+  select option { background: var(--navy-mid); }
+
+  .dollar-field {
+    position: relative;
+  }
+  .dollar-field::before {
+    content: '$';
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 0.85rem;
+    font-family: 'DM Mono', monospace;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .dollar-field input { padding-left: 24px; }
+
+  /* CHECKBOX CARDS */
+  .check-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .check-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .check-card:hover { border-color: rgba(201,168,76,0.3); background: rgba(201,168,76,0.04); }
+  .check-card.checked { border-color: rgba(201,168,76,0.5); background: rgba(201,168,76,0.07); }
+  .check-card input[type="checkbox"] { display: none; }
+  .check-box {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+    font-size: 11px;
+  }
+  .check-card.checked .check-box { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  .check-label { font-size: 0.82rem; font-weight: 500; line-height: 1.3; color: #ccdaee; }
+  .check-sub { font-size: 0.74rem; color: #7a8ba0; margin-top: 2px; line-height: 1.3; }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  .subsection-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ALERT BOX */
+  .alert-box {
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    gap: 12px;
+    font-size: 0.83rem;
+    line-height: 1.5;
+  }
+  .alert-box.tip { background: rgba(76,175,130,0.12); border: 1px solid rgba(76,175,130,0.3); color: #b0edcf; }
+  .alert-box.warn { background: rgba(224,82,82,0.12); border: 1px solid rgba(224,82,82,0.3); color: #f5b8ae; }
+  .alert-box.info { background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.3); color: #f0d898; }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* SIDEBAR */
+  .sidebar {
+    padding: 28px 24px;
+    background: var(--navy-mid);
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .summary-block {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .summary-block-title {
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .label { color: var(--muted); }
+  .summary-row .value {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  .summary-row .value.green { color: var(--green); }
+  .summary-row .value.gold { color: var(--gold); }
+  .summary-row .value.red { color: var(--red); }
+
+  .big-number {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.05));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .big-number .label { font-size: 0.72rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .big-number .amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--gold);
+  }
+  .big-number .sublabel { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .checklist-item .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .dot.green { background: var(--green); }
+  .dot.gold { background: var(--gold); }
+  .dot.red { background: var(--red); }
+  .dot.muted { background: var(--muted); }
+
+  /* NAV BUTTONS */
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--white); }
+  .btn-success {
+    background: var(--green);
+    color: var(--navy);
+  }
+
+  /* RESULT PANEL */
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .result-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .result-card.highlight {
+    background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.04));
+    border-color: rgba(201,168,76,0.4);
+  }
+  .result-card.green-card {
+    background: linear-gradient(135deg, rgba(76,175,130,0.12), rgba(76,175,130,0.04));
+    border-color: rgba(76,175,130,0.4);
+  }
+  .result-card .rc-label {
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .result-card .rc-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+  }
+  .result-card .rc-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  .deduction-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .deduction-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.83rem;
+  }
+  .deduction-item .di-name { color: var(--white); }
+  .deduction-item .di-amount {
+    font-family: 'DM Mono', monospace;
+    color: var(--green);
+    font-size: 0.8rem;
+  }
+  .deduction-item .di-type {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .deduction-item .di-left { display: flex; flex-direction: column; }
+
+  /* PRINT SECTION */
+  .print-block {
+    background: rgba(201,168,76,0.06);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+  .print-block h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+    color: var(--gold-light);
+  }
+  .print-block p { font-size: 0.82rem; color: var(--muted); margin-bottom: 16px; }
+
+  /* TOOLTIP */
+  .tip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.2);
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 700;
+    cursor: help;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  @media print {
+    .progress-bar-wrap, .tab-nav, .nav-buttons, .sidebar { display: none; }
+    .main { grid-template-columns: 1fr; }
+    .content { padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <span class="badge">Tax Prep</span>
+    <span class="tax-year-badge">Tax Year 2024</span>
+  </div>
+  <h1>Household <span>Tax Maximizer</span></h1>
+  <p>Built for a Pompano Beach firefighter & insurance underwriter filing jointly — designed to surface every deduction and credit available to your household.</p>
+  <div class="profiles-row">
+    <div class="profile-chip">
+      <div class="profile-icon fire-icon">🔥</div>
+      <span>Firefighter — City of Pompano Beach</span>
+    </div>
+    <div class="profile-chip">
+      <div class="profile-icon ins-icon">📋</div>
+      <span>Insurance Underwriting — Senior Role</span>
+    </div>
+  </div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="step-pills">
+    <div class="step-pill active" onclick="goTo(0)"><div class="step-num">1</div> Filing Info</div>
+    <div class="step-pill pending" onclick="goTo(1)"><div class="step-num">2</div> Income</div>
+    <div class="step-pill pending" onclick="goTo(2)"><div class="step-num">3</div> Above-the-Line</div>
+    <div class="step-pill pending" onclick="goTo(3)"><div class="step-num">4</div> Itemized Deductions</div>
+    <div class="step-pill pending" onclick="goTo(4)"><div class="step-num">5</div> Credits</div>
+    <div class="step-pill pending" onclick="goTo(5)"><div class="step-num">6</div> Profession-Specific</div>
+    <div class="step-pill pending" onclick="goTo(6)"><div class="step-num">7</div> Summary</div>
+    <div class="step-pill pending" onclick="goTo(7)"><div class="step-num">8</div> 📦 Filing Package</div>
+  </div>
+  <div class="progress-pct" id="pct-display">0% complete</div>
+</div>
+
+<div class="main">
+  <div class="content">
+
+    <!-- SECTION 1: FILING INFO -->
+    <div class="tab-panel active" id="panel-0">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(201,168,76,0.15)">🏠</div>
+        <div class="section-title">
+          <h2>Filing Information</h2>
+          <p>Household details, dependents & filing status</p>
+        </div>
+      </div>
+
+      <div class="alert-box info">
+        <span class="alert-icon">💡</span>
+        <span>Filing jointly (MFJ) is almost always optimal for dual-income households. We'll confirm this maximizes your benefit after reviewing your income.</span>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Husband's Full Name</label>
+          <input type="text" id="h-name" placeholder="First Last" oninput="syncSidebar()">
+        </div>
+        <div class="field">
+          <label>Wife's Full Name</label>
+          <input type="text" id="w-name" placeholder="First Last" oninput="syncSidebar()">
+        </div>
+        <div class="field">
+          <label>Filing Status</label>
+          <select id="filing-status" onchange="syncSidebar()">
+            <option value="mfj">Married Filing Jointly (recommended)</option>
+            <option value="mfs">Married Filing Separately</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>State of Residence</label>
+          <select id="state" onchange="syncSidebar()">
+            <option value="fl" selected>Florida (No State Income Tax ✓)</option>
+            <option value="other">Other State</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tax Year</label>
+          <select>
+            <option>2024</option>
+            <option>2023</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Number of Dependents</label>
+          <input type="number" id="num-deps" value="0" min="0" max="10" oninput="syncSidebar()">
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🧒 Dependent Details</div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Child/Dependent Ages (comma-separated)</label>
+          <input type="text" id="dep-ages" placeholder="e.g. 8, 12, 16" oninput="syncSidebar()">
+        </div>
+        <div class="field">
+          <label>Any dependents in college?</label>
+          <select id="college" onchange="syncSidebar()">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Any dependents with childcare/daycare expenses?</label>
+          <select id="childcare" onchange="syncSidebar()">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Paid for dependent's health insurance?</label>
+          <select id="dep-health" onchange="syncSidebar()">
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="alert-box tip" style="margin-top:18px">
+        <span class="alert-icon">✅</span>
+        <span><strong>Florida advantage:</strong> Florida has no state income tax, so this tool focuses on maximizing your federal return. No state return is needed.</span>
+      </div>
+
+      <div class="nav-buttons">
+        <div></div>
+        <button class="btn btn-primary" onclick="goTo(1)">Next: Income →</button>
+      </div>
+    </div>
+
+    <!-- SECTION 2: INCOME -->
+    <div class="tab-panel" id="panel-1">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(224,82,82,0.15)">💰</div>
+        <div class="section-title">
+          <h2>Income Sources</h2>
+          <p>All W-2, 1099, and supplemental income for both spouses</p>
+        </div>
+      </div>
+
+      <div class="subsection-title">🔥 Husband — Firefighter Income</div>
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Base W-2 Salary <span class="tag fire">Firefighter</span></label>
+          <div class="dollar-field"><input type="number" id="h-salary" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Overtime Pay <span class="tag fire">Firefighter</span></label>
+          <div class="dollar-field"><input type="number" id="h-ot" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Off-Duty / Side Income <span class="tip-icon" title="Security, construction, teaching certifications, etc.">?</span></label>
+          <div class="dollar-field"><input type="number" id="h-side" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Union / Association Benefits Received</label>
+          <div class="dollar-field"><input type="number" id="h-union" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Pension Contributions (already pre-tax on W-2?)</label>
+          <select id="h-pension-pretax">
+            <option value="yes">Yes — already deducted from W-2</option>
+            <option value="no">No — post-tax contributions</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Deferred Comp / DROP Balance Withdrawn</label>
+          <div class="dollar-field"><input type="number" id="h-drop" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">📋 Wife — Insurance / Underwriting Income</div>
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Base W-2 Salary <span class="tag ins">Underwriting</span></label>
+          <div class="dollar-field"><input type="number" id="w-salary" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Annual Bonus <span class="tag ins">Underwriting</span></label>
+          <div class="dollar-field"><input type="number" id="w-bonus" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Stock / RSU Income</label>
+          <div class="dollar-field"><input type="number" id="w-rsu" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Consulting / 1099 Income</label>
+          <div class="dollar-field"><input type="number" id="w-1099" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Car Allowance / Reimbursement (taxable)</label>
+          <div class="dollar-field"><input type="number" id="w-car" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Continuing Ed Reimbursement (taxable)</label>
+          <div class="dollar-field"><input type="number" id="w-edu" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🏦 Other Household Income</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Investment / Dividend Income</label>
+          <div class="dollar-field"><input type="number" id="invest" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Rental Income (gross)</label>
+          <div class="dollar-field"><input type="number" id="rental" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Capital Gains (short-term)</label>
+          <div class="dollar-field"><input type="number" id="cg-short" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Capital Gains (long-term)</label>
+          <div class="dollar-field"><input type="number" id="cg-long" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Alimony Received</label>
+          <div class="dollar-field"><input type="number" id="alimony" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Other Income</label>
+          <div class="dollar-field"><input type="number" id="other-inc" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goTo(0)">← Back</button>
+        <button class="btn btn-primary" onclick="goTo(2)">Next: Adjustments →</button>
+      </div>
+    </div>
+
+    <!-- SECTION 3: ABOVE THE LINE -->
+    <div class="tab-panel" id="panel-2">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(76,175,130,0.15)">📉</div>
+        <div class="section-title">
+          <h2>Above-the-Line Deductions</h2>
+          <p>These reduce your AGI before you even get to itemizing — maximize these first</p>
+        </div>
+      </div>
+
+      <div class="alert-box tip">
+        <span class="alert-icon">⭐</span>
+        <span><strong>Priority area:</strong> Above-the-line deductions lower your Adjusted Gross Income (AGI), which also unlocks additional deductions and credits downstream. Fill these in carefully.</span>
+      </div>
+
+      <div class="subsection-title">🏦 Retirement Contributions</div>
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Husband 457(b) Contributions <span class="tag fire">Firefighter</span> <span class="tip-icon">?</span></label>
+          <div class="dollar-field"><input type="number" id="h-457" placeholder="Max $23,000" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Husband IRA Contribution <span class="tip-icon">?</span></label>
+          <div class="dollar-field"><input type="number" id="h-ira" placeholder="Max $7,000" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Wife 401(k) / 403(b) Contributions <span class="tag ins">Underwriting</span></label>
+          <div class="dollar-field"><input type="number" id="w-401k" placeholder="Max $23,000" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Wife IRA Contribution</label>
+          <div class="dollar-field"><input type="number" id="w-ira" placeholder="Max $7,000" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>HSA Contributions (if on HDHP) <span class="tip-icon">?</span></label>
+          <div class="dollar-field"><input type="number" id="hsa" placeholder="Max $8,300 family" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>SEP-IRA (for any 1099/self-employed income)</label>
+          <div class="dollar-field"><input type="number" id="sep-ira" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🎓 Education & Student Loans</div>
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Student Loan Interest Paid</label>
+          <div class="dollar-field"><input type="number" id="student-loan" placeholder="Max $2,500" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Educator Expenses (if applicable)</label>
+          <div class="dollar-field"><input type="number" id="educator" placeholder="Max $300" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>529 Plan Contributions (FL — no state deduction, but track)</label>
+          <div class="dollar-field"><input type="number" id="plan529" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🏥 Health & Insurance</div>
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Self-Employed Health Insurance Premiums</label>
+          <div class="dollar-field"><input type="number" id="self-health" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>FSA Contributions (Dependent Care FSA)</label>
+          <div class="dollar-field"><input type="number" id="dep-fsa" placeholder="Max $5,000" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🧑‍⚖️ Other Adjustments</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Alimony Paid (pre-2019 divorce agreements)</label>
+          <div class="dollar-field"><input type="number" id="alimony-paid" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Half of Self-Employment Tax (if 1099 income)</label>
+          <div class="dollar-field"><input type="number" id="se-tax" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goTo(1)">← Back</button>
+        <button class="btn btn-primary" onclick="goTo(3)">Next: Itemized →</button>
+      </div>
+    </div>
+
+    <!-- SECTION 4: ITEMIZED -->
+    <div class="tab-panel" id="panel-3">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(201,168,76,0.15)">🧾</div>
+        <div class="section-title">
+          <h2>Itemized Deductions</h2>
+          <p>We'll compare your itemized total to the 2024 standard deduction ($29,200 MFJ)</p>
+        </div>
+      </div>
+
+      <div class="subsection-title">🏡 Home & Mortgage</div>
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Mortgage Interest Paid (Form 1098)</label>
+          <div class="dollar-field"><input type="number" id="mortgage" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Points Paid on New Mortgage</label>
+          <div class="dollar-field"><input type="number" id="points" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Property Taxes Paid</label>
+          <div class="dollar-field"><input type="number" id="prop-tax" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Other State/Local Taxes (SALT, max $10k combined)</label>
+          <div class="dollar-field"><input type="number" id="salt" placeholder="Max $10,000" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>PMI / Mortgage Insurance Premiums</label>
+          <div class="dollar-field"><input type="number" id="pmi" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Home Equity Loan Interest (used for home improvement)</label>
+          <div class="dollar-field"><input type="number" id="heloc" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🩺 Medical & Dental Expenses</div>
+      <div class="alert-box info">
+        <span class="alert-icon">ℹ️</span>
+        <span>Only the amount exceeding 7.5% of AGI is deductible. Include all out-of-pocket costs.</span>
+      </div>
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Health Insurance Premiums (after-tax only)</label>
+          <div class="dollar-field"><input type="number" id="med-prem" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Out-of-Pocket Medical / Dental / Vision</label>
+          <div class="dollar-field"><input type="number" id="med-oop" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Prescription Costs</label>
+          <div class="dollar-field"><input type="number" id="rx" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Mental Health / Therapy</label>
+          <div class="dollar-field"><input type="number" id="mental" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">❤️ Charitable Contributions</div>
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Cash Donations (with receipts)</label>
+          <div class="dollar-field"><input type="number" id="char-cash" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Non-Cash Donations (Goodwill, clothing, etc.)</label>
+          <div class="dollar-field"><input type="number" id="char-noncash" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Mileage for Charity (at 14¢/mile)</label>
+          <input type="number" id="char-miles" placeholder="Miles driven" oninput="syncSidebar()">
+        </div>
+        <div class="field">
+          <label>Donor-Advised Fund Contributions</label>
+          <div class="dollar-field"><input type="number" id="daf" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">📉 Investment Losses</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Capital Loss Carryover</label>
+          <div class="dollar-field"><input type="number" id="cap-loss" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Investment Interest Expense</label>
+          <div class="dollar-field"><input type="number" id="invest-int" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goTo(2)">← Back</button>
+        <button class="btn btn-primary" onclick="goTo(4)">Next: Credits →</button>
+      </div>
+    </div>
+
+    <!-- SECTION 5: CREDITS -->
+    <div class="tab-panel" id="panel-4">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(76,175,130,0.15)">✨</div>
+        <div class="section-title">
+          <h2>Tax Credits</h2>
+          <p>Credits are dollar-for-dollar reductions in tax owed — more powerful than deductions</p>
+        </div>
+      </div>
+
+      <div class="alert-box tip">
+        <span class="alert-icon">💥</span>
+        <span><strong>Credits beat deductions:</strong> A $1,000 credit reduces your tax by $1,000. A $1,000 deduction in the 22% bracket saves you only $220. Check every applicable credit.</span>
+      </div>
+
+      <div class="subsection-title">👶 Family & Dependent Credits</div>
+      <div class="check-grid" style="margin-bottom:18px">
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="ctc">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">Child Tax Credit</div>
+            <div class="check-sub">Up to $2,000/child under 17</div>
+          </div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="cdcc">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">Child & Dependent Care Credit</div>
+            <div class="check-sub">20–35% of up to $6,000 in qualifying care expenses</div>
+          </div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="eitc">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">Earned Income Tax Credit</div>
+            <div class="check-sub">Likely phased out at higher incomes — check phase-out</div>
+          </div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="adoption">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">Adoption Credit</div>
+            <div class="check-sub">Up to $15,950 per eligible child adopted</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Qualifying Childcare / Daycare Expenses Paid</label>
+          <div class="dollar-field"><input type="number" id="cdcc-amt" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🎓 Education Credits</div>
+      <div class="check-grid" style="margin-bottom:18px">
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="aotc">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">American Opportunity Credit (AOTC)</div>
+            <div class="check-sub">Up to $2,500/yr for first 4 years college; 40% refundable</div>
+          </div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="llc">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">Lifetime Learning Credit (LLC)</div>
+            <div class="check-sub">20% of up to $10,000 for any college / professional education</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>Qualified Education Expenses Paid (tuition, fees)</label>
+          <div class="dollar-field"><input type="number" id="edu-exp" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🌱 Energy & Home Credits</div>
+      <div class="check-grid" style="margin-bottom:18px">
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="energy-eff">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">Energy Efficient Home Improvement Credit</div>
+            <div class="check-sub">30% of cost up to $3,200 — windows, doors, HVAC, insulation</div>
+          </div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="solar">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">Residential Clean Energy Credit (Solar)</div>
+            <div class="check-sub">30% of solar panel installation costs — excellent in FL</div>
+          </div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="ev">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">EV Tax Credit</div>
+            <div class="check-sub">Up to $7,500 for new clean vehicle (income limits apply)</div>
+          </div>
+        </label>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Energy Improvement Cost (windows/doors/HVAC)</label>
+          <div class="dollar-field"><input type="number" id="energy-cost" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Solar Installation Cost</label>
+          <div class="dollar-field"><input type="number" id="solar-cost" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🏦 Retirement & Savings Credits</div>
+      <div class="check-grid">
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="savers">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">Saver's Credit</div>
+            <div class="check-sub">10–50% of retirement contributions if income under threshold</div>
+          </div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox" id="premium-tc">
+          <div class="check-box">✓</div>
+          <div>
+            <div class="check-label">Premium Tax Credit (ACA Marketplace)</div>
+            <div class="check-sub">If covered through ACA marketplace rather than employer</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goTo(3)">← Back</button>
+        <button class="btn btn-primary" onclick="goTo(5)">Next: Profession-Specific →</button>
+      </div>
+    </div>
+
+    <!-- SECTION 6: PROFESSION SPECIFIC -->
+    <div class="tab-panel" id="panel-5">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(224,82,82,0.15)">👷</div>
+        <div class="section-title">
+          <h2>Profession-Specific Deductions</h2>
+          <p>Targeted deductions unique to a firefighter and a senior insurance professional</p>
+        </div>
+      </div>
+
+      <div class="alert-box warn">
+        <span class="alert-icon">⚠️</span>
+        <span>Most employee business expenses moved to Schedule A itemized deductions for W-2 employees post-2017 TCJA. However, unreimbursed expenses over the 2% AGI floor may still apply for certain professions. Firefighters have unique exclusions — see below.</span>
+      </div>
+
+      <div class="subsection-title">🔥 Firefighter-Specific Items</div>
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field span-2">
+          <label>Unreimbursed Uniform / Gear Costs <span class="tag fire">Firefighter</span></label>
+          <div class="dollar-field"><input type="number" id="ff-uniform" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Union Dues (IAFF or Local) <span class="tag fire">Firefighter</span></label>
+          <div class="dollar-field"><input type="number" id="ff-union" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Professional Certifications / Recertification Costs</label>
+          <div class="dollar-field"><input type="number" id="ff-cert" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Equipment / Tools (personally purchased)</label>
+          <div class="dollar-field"><input type="number" id="ff-equip" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Job-Related Education / Training</label>
+          <div class="dollar-field"><input type="number" id="ff-edu" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Meals During Extended Shifts (unreimbursed)</label>
+          <div class="dollar-field"><input type="number" id="ff-meals" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Mileage to Non-Primary Station (if applicable)</label>
+          <input type="number" id="ff-miles" placeholder="Miles" oninput="syncSidebar()">
+        </div>
+      </div>
+
+      <div class="alert-box info">
+        <span class="alert-icon">🔑</span>
+        <span><strong>Public Safety Officer Exclusion:</strong> Firefighters covered under eligible pension plans can exclude up to <strong>$3,000/year</strong> in health or long-term care insurance premiums paid from pension distributions (IRC §402(l)). Verify on Form 1099-R.</span>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>PSO Health Premium Exclusion Claimed <span class="tag fire">IRC §402(l)</span></label>
+          <div class="dollar-field"><input type="number" id="pso-exclusion" placeholder="Max $3,000" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Death / Disability Benefits Received (excludable)</label>
+          <div class="dollar-field"><input type="number" id="ff-disability" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">📋 Insurance / Underwriting Professional</div>
+      <div class="form-grid" style="margin-bottom:18px">
+        <div class="field">
+          <label>State Insurance License Fees <span class="tag ins">Underwriting</span></label>
+          <div class="dollar-field"><input type="number" id="ins-license" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Professional Designations (CPCU, AU, ARe, CPIE, etc.) <span class="tag ins">Underwriting</span></label>
+          <div class="dollar-field"><input type="number" id="ins-desig" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Industry Conferences / Seminars (unreimbursed)</label>
+          <div class="dollar-field"><input type="number" id="ins-conf" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Professional Memberships (CPCU Society, RIMS, etc.)</label>
+          <div class="dollar-field"><input type="number" id="ins-member" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Home Office Expenses (if WFH days, square footage)</label>
+          <div class="dollar-field"><input type="number" id="ins-homeoffice" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Subscriptions / Tools (Bloomberg, industry data, etc.)</label>
+          <div class="dollar-field"><input type="number" id="ins-subs" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+        <div class="field">
+          <label>Business Mileage (client visits, unreimbursed)</label>
+          <input type="number" id="ins-miles" placeholder="Miles at $0.67/mile" oninput="syncSidebar()">
+        </div>
+        <div class="field">
+          <label>Business Meals (50% deductible, unreimbursed)</label>
+          <div class="dollar-field"><input type="number" id="ins-meals" placeholder="0" oninput="syncSidebar()"></div>
+        </div>
+      </div>
+
+      <div class="alert-box tip">
+        <span class="alert-icon">💡</span>
+        <span><strong>If wife has any 1099 income:</strong> All these deductions become fully deductible on Schedule C, which is far more advantageous than limited W-2 employee deductions.</span>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goTo(4)">← Back</button>
+        <button class="btn btn-primary" onclick="goTo(6)">View Summary →</button>
+      </div>
+    </div>
+
+    <!-- SECTION 8: FILING PACKAGE -->
+    <div class="tab-panel" id="panel-7">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(201,168,76,0.15)">📦</div>
+        <div class="section-title">
+          <h2>Filing Package</h2>
+          <p>Your complete, ready-to-use tax filing outputs — three ways to file</p>
+        </div>
+      </div>
+
+      <div class="alert-box info">
+        <span class="alert-icon">📋</span>
+        <span>These outputs are generated from the data you entered. All figures are estimates — have a licensed CPA or Enrolled Agent review before submitting to the IRS.</span>
+      </div>
+
+      <!-- OUTPUT 1: PDF SUMMARY PACKET -->
+      <div class="subsection-title">📄 Output 1 — Printable Tax Summary Packet</div>
+      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:14px;">A clean, organized PDF with all your numbers mapped to the correct IRS form and line number. Hand this directly to your CPA or use it to file yourself.</p>
+
+      <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:20px;">
+        <div id="pdf-preview">
+          <div style="font-size:0.82rem;color:var(--muted);text-align:center;padding:20px;">Click "Generate Summary Packet" to build your personalized report</div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="generatePDFPreview()">📄 Generate Summary Packet</button>
+          <button class="btn btn-ghost" onclick="window.print()">🖨️ Print</button>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- OUTPUT 2: TURBOTAX IMPORT -->
+      <div class="subsection-title">💾 Output 2 — TurboTax / FreeTaxUSA Import File</div>
+      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:14px;">Download a structured JSON file with all your tax data pre-organized. Use this to rapidly answer questions in TurboTax, H&R Block, or FreeTaxUSA — no re-entering numbers.</p>
+
+      <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:20px;">
+        <div id="import-preview" style="font-family:'DM Mono',monospace;font-size:0.75rem;color:#8faabf;max-height:220px;overflow-y:auto;background:rgba(0,0,0,0.2);border-radius:6px;padding:14px;margin-bottom:14px;white-space:pre-wrap;display:none;"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="generateImportFile()">💾 Generate Import File</button>
+          <button class="btn btn-ghost" id="download-import-btn" style="display:none" onclick="downloadImport()">⬇️ Download .json</button>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- OUTPUT 3: LINE-BY-LINE GUIDE -->
+      <div class="subsection-title">🗺️ Output 3 — Line-by-Line IRS Form Guide</div>
+      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:14px;">Exact instructions showing where every number from your return goes on each IRS form — Form 1040, Schedule A, Schedule C, and more.</p>
+
+      <div id="form-guide" style="display:none;">
+        <!-- Form 1040 -->
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px;">
+          <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold-light);margin-bottom:14px;">📋 Form 1040 — U.S. Individual Income Tax Return</div>
+          <div id="guide-1040"></div>
+        </div>
+        <!-- Schedule A -->
+        <div id="schedule-a-block" style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px;display:none;">
+          <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold-light);margin-bottom:14px;">📋 Schedule A — Itemized Deductions</div>
+          <div id="guide-sched-a"></div>
+        </div>
+        <!-- Schedule C -->
+        <div id="schedule-c-block" style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px;display:none;">
+          <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold-light);margin-bottom:14px;">📋 Schedule C — Profit or Loss from Business (1099 Income)</div>
+          <div id="guide-sched-c"></div>
+        </div>
+        <!-- Schedule D -->
+        <div id="schedule-d-block" style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px;display:none;">
+          <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold-light);margin-bottom:14px;">📋 Schedule D — Capital Gains and Losses</div>
+          <div id="guide-sched-d"></div>
+        </div>
+        <!-- Form 8829 / Home Office -->
+        <div id="schedule-e-block" style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px;display:none;">
+          <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold-light);margin-bottom:14px;">📋 Schedule E / Form 8829 — Rental & Home Office</div>
+          <div id="guide-sched-e"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="guide-btn" onclick="generateFormGuide()">🗺️ Generate Line-by-Line Guide</button>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goTo(6)">← Back to Summary</button>
+        <button class="btn btn-success" onclick="generateAll()">⚡ Generate All Three</button>
+      </div>
+    </div>
+
+
+    <div class="tab-panel" id="panel-6">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(201,168,76,0.15)">📊</div>
+        <div class="section-title">
+          <h2>Tax Summary & Recommendations</h2>
+          <p>Your complete tax picture and action items to maximize your refund</p>
+        </div>
+      </div>
+
+      <div class="result-grid" id="summary-cards">
+        <div class="result-card highlight">
+          <div class="rc-label">Gross Household Income</div>
+          <div class="rc-value" id="sum-gross" style="color:var(--white)">$0</div>
+          <div class="rc-sub">Combined before adjustments</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Adjusted Gross Income (AGI)</div>
+          <div class="rc-value" id="sum-agi" style="color:var(--gold)">$0</div>
+          <div class="rc-sub">After above-the-line deductions</div>
+        </div>
+        <div class="result-card green-card">
+          <div class="rc-label">Total Deductions Captured</div>
+          <div class="rc-value" id="sum-deductions" style="color:var(--green)">$0</div>
+          <div class="rc-sub">Itemized vs standard — using best</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Estimated Taxable Income</div>
+          <div class="rc-value" id="sum-taxable" style="color:var(--white)">$0</div>
+          <div class="rc-sub">After all deductions</div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🎯 Active Deductions & Credits Found</div>
+      <div class="deduction-list" id="deduction-list">
+        <div class="deduction-item" style="color:var(--muted); justify-content:center;">
+          Complete the form to see your personalized deduction list
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">📋 Documents to Gather</div>
+      <div class="check-grid">
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox"><div class="check-box">✓</div>
+          <div><div class="check-label">W-2 Forms (both spouses)</div><div class="check-sub">From employer payroll departments</div></div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox"><div class="check-box">✓</div>
+          <div><div class="check-label">1099-R (Pension / Retirement)</div><div class="check-sub">City of Pompano Beach pension admin</div></div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox"><div class="check-box">✓</div>
+          <div><div class="check-label">Form 1098 (Mortgage Interest)</div><div class="check-sub">From your mortgage lender</div></div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox"><div class="check-box">✓</div>
+          <div><div class="check-label">Property Tax Records</div><div class="check-sub">Broward County annual statement</div></div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox"><div class="check-box">✓</div>
+          <div><div class="check-label">Retirement Account Statements</div><div class="check-sub">457(b), IRA, 401(k) contribution records</div></div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox"><div class="check-box">✓</div>
+          <div><div class="check-label">Charitable Donation Receipts</div><div class="check-sub">All donations $250+ need written acknowledgment</div></div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox"><div class="check-box">✓</div>
+          <div><div class="check-label">Childcare Provider Tax ID</div><div class="check-sub">Required for CDCC credit</div></div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox"><div class="check-box">✓</div>
+          <div><div class="check-label">Prior Year Tax Return</div><div class="check-sub">For carryovers, AGI verification</div></div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox"><div class="check-box">✓</div>
+          <div><div class="check-label">HSA Form 5498-SA / 1099-SA</div><div class="check-sub">If you have an HSA account</div></div>
+        </label>
+        <label class="check-card" onclick="toggleCheck(this)">
+          <input type="checkbox"><div class="check-box">✓</div>
+          <div><div class="check-label">Insurance License / CE Receipts</div><div class="check-sub">For professional deductions</div></div>
+        </label>
+      </div>
+
+      <hr class="divider">
+      <div class="subsection-title">🔮 Year-Round Tax Planning Tips</div>
+      <div class="alert-box info" style="margin-bottom:10px">
+        <span class="alert-icon">🔥</span>
+        <span><strong>Firefighter:</strong> Maximize the 457(b) contribution first — it's pre-tax AND has no 10% early withdrawal penalty. If within 3 years of retirement, you can double your contribution limit to $46,000.</span>
+      </div>
+      <div class="alert-box tip" style="margin-bottom:10px">
+        <span class="alert-icon">📋</span>
+        <span><strong>Insurance professional:</strong> If any work is done as a 1099 contractor or side consulting, consider an S-Corp or LLC to unlock Schedule C deductions, SEP-IRA contributions, and self-employed health insurance deductions.</span>
+      </div>
+      <div class="alert-box info" style="margin-bottom:10px">
+        <span class="alert-icon">☀️</span>
+        <span><strong>Florida solar opportunity:</strong> With 300+ days of sunshine, the 30% Residential Clean Energy Credit on solar installation is one of the highest-ROI tax moves available to Florida homeowners.</span>
+      </div>
+      <div class="alert-box tip">
+        <span class="alert-icon">💡</span>
+        <span><strong>Bunching strategy:</strong> If your itemized deductions are close to the $29,200 MFJ standard deduction, consider "bunching" 2 years of charitable donations into 1 year, then taking the standard deduction the next year — maximizing benefit both years.</span>
+      </div>
+
+      <div class="print-block" style="margin-top:24px">
+        <h3>Ready to File?</h3>
+        <p>Take this completed summary to your CPA or tax professional. All figures are estimates — a licensed tax professional should review before filing.</p>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print Summary</button>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goTo(5)">← Back</button>
+        <button class="btn btn-primary" onclick="goTo(7)">Next: Filing Package →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-title">📊 Live Summary</div>
+
+    <div class="big-number">
+      <div class="label">Estimated Refund / Owed</div>
+      <div class="amount" id="side-refund">—</div>
+      <div class="sublabel" id="side-refund-sub">Enter income to calculate</div>
+    </div>
+
+    <div class="summary-block">
+      <div class="summary-block-title">Income Breakdown</div>
+      <div class="summary-row">
+        <span class="label">🔥 Husband Total</span>
+        <span class="value gold" id="side-h-total">$0</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">📋 Wife Total</span>
+        <span class="value gold" id="side-w-total">$0</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Other Income</span>
+        <span class="value" id="side-other-total">$0</span>
+      </div>
+      <div class="summary-row">
+        <span class="label"><strong>Gross Total</strong></span>
+        <span class="value gold" id="side-gross">$0</span>
+      </div>
+    </div>
+
+    <div class="summary-block">
+      <div class="summary-block-title">Deductions</div>
+      <div class="summary-row">
+        <span class="label">Above-the-Line</span>
+        <span class="value green" id="side-atl">$0</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">AGI</span>
+        <span class="value gold" id="side-agi">$0</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Itemized Total</span>
+        <span class="value" id="side-itemized">$0</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Standard Deduction</span>
+        <span class="value">$29,200</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Using</span>
+        <span class="value green" id="side-using">Standard</span>
+      </div>
+      <div class="summary-row">
+        <span class="label"><strong>Taxable Income</strong></span>
+        <span class="value gold" id="side-taxable">$0</span>
+      </div>
+    </div>
+
+    <div class="summary-block">
+      <div class="summary-block-title">Estimated Taxes</div>
+      <div class="summary-row">
+        <span class="label">Federal Tax</span>
+        <span class="value red" id="side-tax">$0</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Credits Applied</span>
+        <span class="value green" id="side-credits">$0</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">State Tax (FL)</span>
+        <span class="value green">$0 ✓</span>
+      </div>
+      <div class="summary-row">
+        <span class="label"><strong>Net Tax Owed</strong></span>
+        <span class="value red" id="side-net-tax">$0</span>
+      </div>
+    </div>
+
+    <div class="summary-block">
+      <div class="summary-block-title">🎯 Key Opportunities</div>
+      <div class="checklist" id="side-opps">
+        <div class="checklist-item">
+          <div class="dot gold"></div>
+          <span>Fill out all sections to see opportunities</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStep = 0;
+const totalSteps = 8;
+
+function goTo(step) {
+  document.querySelectorAll('.tab-panel').forEach((p,i) => {
+    p.classList.toggle('active', i === step);
+  });
+  document.querySelectorAll('.step-pill').forEach((p,i) => {
+    p.classList.remove('active','done','pending');
+    if(i < step) p.classList.add('done');
+    else if(i === step) p.classList.add('active');
+    else p.classList.add('pending');
+  });
+  currentStep = step;
+  document.getElementById('pct-display').textContent = Math.round((step / (totalSteps-1)) * 100) + '% complete';
+  if(step === 6) updateSummaryPanel();
+  window.scrollTo(0,0);
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  syncSidebar();
+}
+
+function val(id) {
+  const el = document.getElementById(id);
+  if(!el) return 0;
+  return parseFloat(el.value) || 0;
+}
+
+function fmt(n) {
+  if(n === 0) return '$0';
+  return '$' + Math.round(n).toLocaleString();
+}
+
+function syncSidebar() {
+  const hTotal = val('h-salary') + val('h-ot') + val('h-side') + val('h-union') + val('h-drop');
+  const wTotal = val('w-salary') + val('w-bonus') + val('w-rsu') + val('w-1099') + val('w-car') + val('w-edu');
+  const otherTotal = val('invest') + val('rental') + val('cg-short') + val('cg-long') + val('alimony') + val('other-inc');
+  const gross = hTotal + wTotal + otherTotal;
+
+  // Above-the-line
+  const atl = val('h-457') + val('h-ira') + val('w-401k') + val('w-ira') + val('hsa') + val('sep-ira')
+    + val('student-loan') + val('educator') + val('self-health') + val('dep-fsa')
+    + val('alimony-paid') + val('se-tax');
+
+  const agi = Math.max(0, gross - atl);
+
+  // Itemized
+  const saltCapped = Math.min(val('prop-tax') + val('salt'), 10000);
+  const medTotal = val('med-prem') + val('med-oop') + val('rx') + val('mental');
+  const medDeductible = Math.max(0, medTotal - agi * 0.075);
+  const charMiles = val('char-miles') * 0.14;
+  const itemized = val('mortgage') + val('points') + saltCapped + val('pmi') + val('heloc')
+    + medDeductible
+    + val('char-cash') + val('char-noncash') + charMiles + val('daf')
+    + val('cap-loss') + val('invest-int');
+
+  const stdDeduction = 29200;
+  const useItemized = itemized > stdDeduction;
+  const deduction = useItemized ? itemized : stdDeduction;
+
+  const taxable = Math.max(0, agi - deduction);
+
+  // Estimate federal tax (MFJ 2024 brackets)
+  let tax = 0;
+  const brackets = [[23200,0.10],[94300,0.12],[201050,0.22],[383900,0.24],[487450,0.32],[731200,0.35],[Infinity,0.37]];
+  let prev = 0;
+  for(const [top,rate] of brackets) {
+    if(taxable <= prev) break;
+    tax += (Math.min(taxable, top) - prev) * rate;
+    prev = top;
+  }
+
+  // Credits estimate
+  const numDeps = parseInt(document.getElementById('num-deps')?.value) || 0;
+  const ctcActive = document.getElementById('ctc')?.closest('.check-card')?.classList.contains('checked');
+  const cdccActive = document.getElementById('cdcc')?.closest('.check-card')?.classList.contains('checked');
+  const aotcActive = document.getElementById('aotc')?.closest('.check-card')?.classList.contains('checked');
+  const solarActive = document.getElementById('solar')?.closest('.check-card')?.classList.contains('checked');
+  const energyActive = document.getElementById('energy-eff')?.closest('.check-card')?.classList.contains('checked');
+  const evActive = document.getElementById('ev')?.closest('.check-card')?.classList.contains('checked');
+
+  let credits = 0;
+  if(ctcActive) credits += numDeps * 2000;
+  if(cdccActive) credits += Math.min(val('cdcc-amt'), 6000) * 0.20;
+  if(aotcActive) credits += Math.min(val('edu-exp'), 10000) * 0.25;
+  if(solarActive) credits += val('solar-cost') * 0.30;
+  if(energyActive) credits += Math.min(val('energy-cost') * 0.30, 3200);
+  if(evActive) credits += 7500;
+
+  const netTax = Math.max(0, tax - credits);
+  const withheld = gross * 0.18; // rough estimate
+  const refund = withheld - netTax;
+
+  // Update sidebar
+  document.getElementById('side-h-total').textContent = fmt(hTotal);
+  document.getElementById('side-w-total').textContent = fmt(wTotal);
+  document.getElementById('side-other-total').textContent = fmt(otherTotal);
+  document.getElementById('side-gross').textContent = fmt(gross);
+  document.getElementById('side-atl').textContent = fmt(atl);
+  document.getElementById('side-agi').textContent = fmt(agi);
+  document.getElementById('side-itemized').textContent = fmt(itemized);
+  document.getElementById('side-using').textContent = useItemized ? 'Itemized ✓' : 'Standard ✓';
+  document.getElementById('side-taxable').textContent = fmt(taxable);
+  document.getElementById('side-tax').textContent = fmt(tax);
+  document.getElementById('side-credits').textContent = fmt(credits);
+  document.getElementById('side-net-tax').textContent = fmt(netTax);
+
+  if(gross > 0) {
+    document.getElementById('side-refund').textContent = refund >= 0 ? fmt(refund) : '-' + fmt(-refund);
+    document.getElementById('side-refund').style.color = refund >= 0 ? 'var(--green)' : 'var(--red)';
+    document.getElementById('side-refund-sub').textContent = refund >= 0 ? 'Estimated federal refund' : 'Estimated federal owed';
+  }
+
+  // Opportunities
+  const opps = [];
+  if(val('h-457') < 23000) opps.push({dot:'gold',text:'Max 457(b): room for ' + fmt(23000-val('h-457')) + ' more'});
+  if(val('w-401k') < 23000) opps.push({dot:'gold',text:'Max 401(k): room for ' + fmt(23000-val('w-401k')) + ' more'});
+  if(!useItemized && itemized > 20000) opps.push({dot:'gold', text:'$' + Math.round(stdDeduction-itemized).toLocaleString() + ' away from itemizing — consider bunching'});
+  if(!solarActive) opps.push({dot:'green',text:'FL solar: 30% credit could save thousands'});
+  if(numDeps > 0 && !ctcActive) opps.push({dot:'green',text:'Child Tax Credit not checked — verify eligibility'});
+  if(val('hsa') === 0) opps.push({dot:'gold',text:'HSA: up to $8,300 tax-free if on HDHP'});
+  if(opps.length === 0) opps.push({dot:'green',text:'Great! Looking well-optimized'});
+  document.getElementById('side-opps').innerHTML = opps.slice(0,5).map(o =>
+    `<div class="checklist-item"><div class="dot ${o.dot}"></div><span>${o.text}</span></div>`
+  ).join('');
+
+  // Update summary page if visible
+  if(currentStep === 6) updateSummaryPanel();
+}
+
+function updateSummaryPanel() {
+  const hTotal = val('h-salary') + val('h-ot') + val('h-side') + val('h-union') + val('h-drop');
+  const wTotal = val('w-salary') + val('w-bonus') + val('w-rsu') + val('w-1099') + val('w-car') + val('w-edu');
+  const otherTotal = val('invest') + val('rental') + val('cg-short') + val('cg-long') + val('alimony') + val('other-inc');
+  const gross = hTotal + wTotal + otherTotal;
+  const atl = val('h-457') + val('h-ira') + val('w-401k') + val('w-ira') + val('hsa') + val('sep-ira')
+    + val('student-loan') + val('educator') + val('self-health') + val('dep-fsa');
+  const agi = Math.max(0, gross - atl);
+  const saltCapped = Math.min(val('prop-tax') + val('salt'), 10000);
+  const medTotal = val('med-prem') + val('med-oop') + val('rx') + val('mental');
+  const medDeductible = Math.max(0, medTotal - agi * 0.075);
+  const itemized = val('mortgage') + val('points') + saltCapped + val('pmi') + val('heloc')
+    + medDeductible + val('char-cash') + val('char-noncash') + val('daf') + val('cap-loss');
+  const stdDeduction = 29200;
+  const useItemized = itemized > stdDeduction;
+  const deduction = useItemized ? itemized : stdDeduction;
+  const taxable = Math.max(0, agi - deduction);
+
+  document.getElementById('sum-gross').textContent = fmt(gross);
+  document.getElementById('sum-agi').textContent = fmt(agi);
+  document.getElementById('sum-deductions').textContent = fmt(deduction);
+  document.getElementById('sum-taxable').textContent = fmt(taxable);
+
+  // Build deduction list
+  const items = [];
+  if(val('h-457') > 0) items.push({name:'457(b) Retirement Contributions', type:'Firefighter', amt: val('h-457')});
+  if(val('w-401k') > 0) items.push({name:'401(k) Retirement Contributions', type:'Underwriting', amt: val('w-401k')});
+  if(val('h-ira') + val('w-ira') > 0) items.push({name:'IRA Contributions', type:'Above-the-Line', amt: val('h-ira')+val('w-ira')});
+  if(val('hsa') > 0) items.push({name:'HSA Contributions', type:'Above-the-Line', amt: val('hsa')});
+  if(val('mortgage') > 0) items.push({name:'Mortgage Interest', type:'Itemized', amt: val('mortgage')});
+  if(saltCapped > 0) items.push({name:'Property / State Taxes (SALT)', type:'Itemized (capped $10k)', amt: saltCapped});
+  if(val('char-cash') + val('char-noncash') + val('daf') > 0) items.push({name:'Charitable Contributions', type:'Itemized', amt: val('char-cash')+val('char-noncash')+val('daf')});
+  if(medDeductible > 0) items.push({name:'Medical Expenses (>7.5% AGI)', type:'Itemized', amt: medDeductible});
+  if(val('ff-uniform') + val('ff-cert') + val('ff-equip') > 0) items.push({name:'Firefighter Unreimbursed Expenses', type:'Profession-Specific', amt: val('ff-uniform')+val('ff-cert')+val('ff-equip')});
+  if(val('pso-exclusion') > 0) items.push({name:'PSO Health Premium Exclusion §402(l)', type:'Firefighter Exclusive', amt: val('pso-exclusion')});
+  if(val('ins-license') + val('ins-desig') + val('ins-conf') > 0) items.push({name:'Insurance Professional Expenses', type:'Profession-Specific', amt: val('ins-license')+val('ins-desig')+val('ins-conf')});
+
+  const dl = document.getElementById('deduction-list');
+  if(items.length === 0) {
+    dl.innerHTML = '<div class="deduction-item" style="color:var(--muted);justify-content:center;">Complete the income and deduction sections</div>';
+  } else {
+    dl.innerHTML = items.map(i => `
+      <div class="deduction-item">
+        <div class="di-left">
+          <div class="di-name">${i.name}</div>
+          <div class="di-type">${i.type}</div>
+        </div>
+        <div class="di-amount">${fmt(i.amt)}</div>
+      </div>
+    `).join('');
+  }
+}
+
+
+// ─── FILING PACKAGE HELPERS ───────────────────────────────────────────────
+
+function getCalcData() {
+  const hTotal = val('h-salary') + val('h-ot') + val('h-side') + val('h-union') + val('h-drop');
+  const wTotal = val('w-salary') + val('w-bonus') + val('w-rsu') + val('w-1099') + val('w-car') + val('w-edu');
+  const otherTotal = val('invest') + val('rental') + val('cg-short') + val('cg-long') + val('alimony') + val('other-inc');
+  const gross = hTotal + wTotal + otherTotal;
+  const atl = val('h-457') + val('h-ira') + val('w-401k') + val('w-ira') + val('hsa') + val('sep-ira')
+    + val('student-loan') + val('educator') + val('self-health') + val('dep-fsa') + val('alimony-paid') + val('se-tax');
+  const agi = Math.max(0, gross - atl);
+  const saltCapped = Math.min(val('prop-tax') + val('salt'), 10000);
+  const medTotal = val('med-prem') + val('med-oop') + val('rx') + val('mental');
+  const medDeductible = Math.max(0, medTotal - agi * 0.075);
+  const charMiles = val('char-miles') * 0.14;
+  const itemized = val('mortgage') + val('points') + saltCapped + val('pmi') + val('heloc')
+    + medDeductible + val('char-cash') + val('char-noncash') + charMiles + val('daf')
+    + val('cap-loss') + val('invest-int');
+  const stdDeduction = 29200;
+  const useItemized = itemized > stdDeduction;
+  const deduction = useItemized ? itemized : stdDeduction;
+  const taxable = Math.max(0, agi - deduction);
+  let tax = 0;
+  const brackets = [[23200,0.10],[94300,0.12],[201050,0.22],[383900,0.24],[487450,0.32],[731200,0.35],[Infinity,0.37]];
+  let prev = 0;
+  for(const [top,rate] of brackets) {
+    if(taxable <= prev) break;
+    tax += (Math.min(taxable, top) - prev) * rate;
+    prev = top;
+  }
+  const numDeps = parseInt(document.getElementById('num-deps')?.value) || 0;
+  const ctcActive = document.getElementById('ctc')?.closest('.check-card')?.classList.contains('checked');
+  const cdccActive = document.getElementById('cdcc')?.closest('.check-card')?.classList.contains('checked');
+  const aotcActive = document.getElementById('aotc')?.closest('.check-card')?.classList.contains('checked');
+  const solarActive = document.getElementById('solar')?.closest('.check-card')?.classList.contains('checked');
+  const energyActive = document.getElementById('energy-eff')?.closest('.check-card')?.classList.contains('checked');
+  const evActive = document.getElementById('ev')?.closest('.check-card')?.classList.contains('checked');
+  let credits = 0;
+  if(ctcActive) credits += numDeps * 2000;
+  if(cdccActive) credits += Math.min(val('cdcc-amt'), 6000) * 0.20;
+  if(aotcActive) credits += Math.min(val('edu-exp'), 10000) * 0.25;
+  if(solarActive) credits += val('solar-cost') * 0.30;
+  if(energyActive) credits += Math.min(val('energy-cost') * 0.30, 3200);
+  if(evActive) credits += 7500;
+  const netTax = Math.max(0, tax - credits);
+  return { hTotal, wTotal, otherTotal, gross, atl, agi, saltCapped, medDeductible, charMiles,
+           itemized, stdDeduction, useItemized, deduction, taxable, tax, credits, netTax, numDeps };
+}
+
+// ─── OUTPUT 1: PDF SUMMARY PACKET ─────────────────────────────────────────
+
+function generatePDFPreview() {
+  const d = getCalcData();
+  const hName = document.getElementById('h-name')?.value || 'Husband';
+  const wName = document.getElementById('w-name')?.value || 'Wife';
+  const refund = (d.gross * 0.18) - d.netTax;
+
+  const html = `
+  <div style="font-family:'DM Sans',sans-serif;color:#c8d4e8;font-size:0.82rem;line-height:1.7;">
+
+    <div style="background:linear-gradient(135deg,#1a2540,#223058);border-radius:8px;padding:18px 20px;margin-bottom:16px;border-left:4px solid #c9a84c;">
+      <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:#e8c97a;">2024 Federal Tax Return — Summary Packet</div>
+      <div style="color:#7a8ba0;font-size:0.75rem;margin-top:2px;">Prepared for: ${hName} & ${wName} · Filing: Married Jointly · State: Florida (No State Tax)</div>
+    </div>
+
+    <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
+      <tr style="background:rgba(201,168,76,0.1);">
+        <td colspan="3" style="padding:8px 10px;font-weight:700;color:#e8c97a;font-size:0.78rem;letter-spacing:1px;text-transform:uppercase;">INCOME SUMMARY</td>
+      </tr>
+      ${row('🔥 ' + hName + ' — Firefighter W-2 + Other', val('h-salary')+val('h-ot')+val('h-side')+val('h-union')+val('h-drop'), '1040 Line 1a')}
+      ${row('📋 ' + wName + ' — Insurance W-2 + Bonus', val('w-salary')+val('w-bonus')+val('w-rsu')+val('w-1099')+val('w-car')+val('w-edu'), '1040 Line 1a')}
+      ${val('invest')>0?row('Dividends / Investment Income', val('invest'), '1040 Line 3b'):''}
+      ${val('rental')>0?row('Rental Income (Gross)', val('rental'), 'Schedule E Line 3'):''}
+      ${val('cg-short')>0?row('Short-Term Capital Gains', val('cg-short'), 'Sch D / 1040 Line 7'):''}
+      ${val('cg-long')>0?row('Long-Term Capital Gains', val('cg-long'), 'Sch D / 1040 Line 7'):''}
+      ${rowBold('GROSS INCOME', d.gross, '')}
+    </table>
+
+    <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
+      <tr style="background:rgba(76,175,130,0.1);">
+        <td colspan="3" style="padding:8px 10px;font-weight:700;color:#4caf82;font-size:0.78rem;letter-spacing:1px;text-transform:uppercase;">ABOVE-THE-LINE DEDUCTIONS (Schedule 1)</td>
+      </tr>
+      ${val('h-457')>0?row('🔥 457(b) Deferred Comp Contributions', val('h-457'), 'W-2 Box 12 Code G'):''}
+      ${val('w-401k')>0?row('📋 401(k) Contributions', val('w-401k'), 'W-2 Box 12 Code D'):''}
+      ${val('h-ira')+val('w-ira')>0?row('IRA Contributions', val('h-ira')+val('w-ira'), 'Sch 1 Line 20'):''}
+      ${val('hsa')>0?row('HSA Contributions', val('hsa'), 'Form 8889 / Sch 1 Line 13'):''}
+      ${val('sep-ira')>0?row('SEP-IRA Contributions', val('sep-ira'), 'Sch 1 Line 16'):''}
+      ${val('student-loan')>0?row('Student Loan Interest', val('student-loan'), 'Sch 1 Line 21'):''}
+      ${val('dep-fsa')>0?row('Dependent Care FSA', val('dep-fsa'), 'W-2 Box 10 (excluded)'):''}
+      ${rowBold('ADJUSTED GROSS INCOME (AGI)', d.agi, '1040 Line 11')}
+    </table>
+
+    <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
+      <tr style="background:rgba(201,168,76,0.1);">
+        <td colspan="3" style="padding:8px 10px;font-weight:700;color:#e8c97a;font-size:0.78rem;letter-spacing:1px;text-transform:uppercase;">${d.useItemized ? 'ITEMIZED DEDUCTIONS (Schedule A)' : 'STANDARD DEDUCTION (MFJ 2024)'}</td>
+      </tr>
+      ${d.useItemized ? `
+        ${val('mortgage')>0?row('Mortgage Interest', val('mortgage'), 'Sch A Line 8a'):''}
+        ${d.saltCapped>0?row('Property Taxes / SALT (capped $10k)', d.saltCapped, 'Sch A Line 5b'):''}
+        ${val('char-cash')+val('char-noncash')+val('daf')>0?row('Charitable Contributions', val('char-cash')+val('char-noncash')+val('daf'), 'Sch A Line 16'):''}
+        ${d.medDeductible>0?row('Medical Expenses (>7.5% AGI)', d.medDeductible, 'Sch A Line 4'):''}
+        ${val('pmi')>0?row('Mortgage Insurance Premiums', val('pmi'), 'Sch A Line 8d'):''}
+      ` : ''}
+      ${rowBold(d.useItemized ? 'TOTAL ITEMIZED DEDUCTIONS' : 'STANDARD DEDUCTION ($29,200)', d.deduction, d.useItemized ? 'Sch A Line 17 → 1040 Line 12' : '1040 Line 12')}
+    </table>
+
+    <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
+      <tr style="background:rgba(201,168,76,0.1);">
+        <td colspan="3" style="padding:8px 10px;font-weight:700;color:#e8c97a;font-size:0.78rem;letter-spacing:1px;text-transform:uppercase;">TAX CALCULATION</td>
+      </tr>
+      ${rowBold('TAXABLE INCOME', d.taxable, '1040 Line 15')}
+      ${row('Federal Income Tax (estimated)', d.tax, '1040 Line 16')}
+      ${d.credits>0?row('Tax Credits Applied', -d.credits, '1040 Lines 19–24'):''}
+      ${rowBold('NET FEDERAL TAX OWED', d.netTax, '1040 Line 24')}
+    </table>
+
+    <div style="background:${refund>=0?'rgba(76,175,130,0.12)':'rgba(224,82,82,0.12)'};border:1px solid ${refund>=0?'rgba(76,175,130,0.3)':'rgba(224,82,82,0.3)'};border-radius:8px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:#7a8ba0;">${refund>=0?'Estimated Refund':'Estimated Amount Owed'}</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:${refund>=0?'#4caf82':'#e05252'}">${refund>=0?fmt(refund):fmt(-refund)}</div>
+      </div>
+      <div style="text-align:right;font-size:0.75rem;color:#7a8ba0;">
+        <div>Florida: $0 state tax ✓</div>
+        <div>Filing Status: Married Jointly</div>
+        <div style="margin-top:4px;font-size:0.7rem;color:#4a5a6a;">Estimates only — verify with CPA</div>
+      </div>
+    </div>
+
+    ${val('pso-exclusion')>0?`<div style="margin-top:10px;background:rgba(224,82,82,0.08);border:1px solid rgba(224,82,82,0.2);border-radius:6px;padding:10px 14px;font-size:0.78rem;color:#f5b8ae;">🔥 <strong>PSO Exclusion (IRC §402(l)):</strong> ${fmt(val('pso-exclusion'))} excluded from pension income — report on Form 1099-R Line 5, check box on 1040 Schedule 1 Line 8.</div>`:''}
+  </div>`;
+
+  document.getElementById('pdf-preview').innerHTML = html;
+}
+
+function row(label, amount, ref) {
+  if(!amount) return '';
+  const neg = amount < 0;
+  return `<tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
+    <td style="padding:6px 10px;color:#c8d4e8;">${label}</td>
+    <td style="padding:6px 10px;text-align:right;font-family:'DM Mono',monospace;color:${neg?'#4caf82':'#c8d4e8'};">${neg?'('+fmt(-amount)+')':fmt(amount)}</td>
+    <td style="padding:6px 10px;text-align:right;font-size:0.72rem;color:#7a8ba0;">${ref}</td>
+  </tr>`;
+}
+
+function rowBold(label, amount, ref) {
+  const neg = amount < 0;
+  return `<tr style="background:rgba(255,255,255,0.04);border-top:1px solid rgba(201,168,76,0.2);">
+    <td style="padding:7px 10px;font-weight:700;color:#e8c97a;">${label}</td>
+    <td style="padding:7px 10px;text-align:right;font-family:'DM Mono',monospace;font-weight:700;color:${neg?'#4caf82':'#e8c97a'};">${neg?'('+fmt(-amount)+')':fmt(amount)}</td>
+    <td style="padding:7px 10px;text-align:right;font-size:0.72rem;color:#7a8ba0;">${ref}</td>
+  </tr>`;
+}
+
+// ─── OUTPUT 2: TURBOTAX IMPORT FILE ───────────────────────────────────────
+
+let importData = null;
+
+function generateImportFile() {
+  const d = getCalcData();
+  const hName = document.getElementById('h-name')?.value || 'Taxpayer';
+  const wName = document.getElementById('w-name')?.value || 'Spouse';
+  const numDeps = parseInt(document.getElementById('num-deps')?.value) || 0;
+
+  importData = {
+    _meta: {
+      tool: "Household Tax Maximizer",
+      tax_year: 2024,
+      generated: new Date().toISOString(),
+      filing_status: "Married Filing Jointly",
+      state: "Florida",
+      note: "Import this data into TurboTax, H&R Block, or FreeTaxUSA. All figures in USD."
+    },
+    taxpayer: { name: hName, occupation: "Firefighter", employer: "City of Pompano Beach" },
+    spouse: { name: wName, occupation: "Insurance Underwriting Professional" },
+    dependents: { count: numDeps, ages: document.getElementById('dep-ages')?.value || "" },
+    income: {
+      husband: {
+        w2_wages: val('h-salary'),
+        overtime: val('h-ot'),
+        side_income_1099: val('h-side'),
+        union_benefits: val('h-union'),
+        drop_distribution: val('h-drop'),
+        total: d.hTotal
+      },
+      wife: {
+        w2_wages: val('w-salary'),
+        bonus: val('w-bonus'),
+        rsu_income: val('w-rsu'),
+        consulting_1099: val('w-1099'),
+        car_allowance: val('w-car'),
+        edu_reimbursement: val('w-edu'),
+        total: d.wTotal
+      },
+      other: {
+        dividends_investments: val('invest'),
+        rental_gross: val('rental'),
+        capital_gains_short_term: val('cg-short'),
+        capital_gains_long_term: val('cg-long'),
+        alimony_received: val('alimony'),
+        other: val('other-inc')
+      },
+      gross_total: d.gross
+    },
+    adjustments_above_the_line: {
+      retirement_457b: val('h-457'),
+      retirement_401k: val('w-401k'),
+      ira_husband: val('h-ira'),
+      ira_wife: val('w-ira'),
+      hsa_contributions: val('hsa'),
+      sep_ira: val('sep-ira'),
+      student_loan_interest: val('student-loan'),
+      educator_expenses: val('educator'),
+      self_employed_health_insurance: val('self-health'),
+      dependent_care_fsa: val('dep-fsa'),
+      alimony_paid: val('alimony-paid'),
+      self_employment_tax_half: val('se-tax'),
+      total_adjustments: d.atl,
+      agi: d.agi
+    },
+    deductions: {
+      method: d.useItemized ? "Itemized (Schedule A)" : "Standard ($29,200 MFJ)",
+      standard_deduction: 29200,
+      itemized: {
+        mortgage_interest: val('mortgage'),
+        mortgage_points: val('points'),
+        property_taxes_salt_capped: d.saltCapped,
+        pmi: val('pmi'),
+        heloc_interest: val('heloc'),
+        medical_deductible_portion: d.medDeductible,
+        charitable_cash: val('char-cash'),
+        charitable_noncash: val('char-noncash'),
+        charitable_miles_dollars: d.charMiles,
+        donor_advised_fund: val('daf'),
+        capital_loss: val('cap-loss'),
+        investment_interest: val('invest-int'),
+        total_itemized: d.itemized
+      },
+      deduction_used: d.deduction
+    },
+    profession_specific: {
+      firefighter: {
+        unreimbursed_uniform_gear: val('ff-uniform'),
+        union_dues_iaff: val('ff-union'),
+        certifications: val('ff-cert'),
+        equipment: val('ff-equip'),
+        job_education: val('ff-edu'),
+        meals_extended_shifts: val('ff-meals'),
+        mileage_miles: val('ff-miles'),
+        pso_exclusion_irc402l: val('pso-exclusion'),
+        disability_benefits: val('ff-disability')
+      },
+      insurance_underwriter: {
+        license_fees: val('ins-license'),
+        professional_designations_cpcu: val('ins-desig'),
+        conferences_seminars: val('ins-conf'),
+        professional_memberships: val('ins-member'),
+        home_office: val('ins-homeoffice'),
+        subscriptions_tools: val('ins-subs'),
+        business_mileage_miles: val('ins-miles'),
+        business_meals_50pct: val('ins-meals') * 0.5
+      }
+    },
+    credits: {
+      child_tax_credit: document.getElementById('ctc')?.closest('.check-card')?.classList.contains('checked') ? d.numDeps * 2000 : 0,
+      child_dependent_care_credit: document.getElementById('cdcc')?.closest('.check-card')?.classList.contains('checked') ? Math.min(val('cdcc-amt'),6000)*0.20 : 0,
+      aotc_education_credit: document.getElementById('aotc')?.closest('.check-card')?.classList.contains('checked') ? Math.min(val('edu-exp'),10000)*0.25 : 0,
+      solar_clean_energy_credit: document.getElementById('solar')?.closest('.check-card')?.classList.contains('checked') ? val('solar-cost')*0.30 : 0,
+      energy_efficiency_credit: document.getElementById('energy-eff')?.closest('.check-card')?.classList.contains('checked') ? Math.min(val('energy-cost')*0.30,3200) : 0,
+      ev_credit: document.getElementById('ev')?.closest('.check-card')?.classList.contains('checked') ? 7500 : 0,
+      total_credits: d.credits
+    },
+    summary: {
+      taxable_income: d.taxable,
+      estimated_federal_tax: d.tax,
+      total_credits: d.credits,
+      net_federal_tax: d.netTax,
+      florida_state_tax: 0,
+      estimated_refund_or_owed: (d.gross * 0.18) - d.netTax
+    }
+  };
+
+  const json = JSON.stringify(importData, null, 2);
+  document.getElementById('import-preview').textContent = json;
+  document.getElementById('import-preview').style.display = 'block';
+  document.getElementById('download-import-btn').style.display = 'inline-block';
+}
+
+function downloadImport() {
+  if(!importData) return;
+  const blob = new Blob([JSON.stringify(importData, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tax-return-2024-import.json';
+  a.click();
+}
+
+// ─── OUTPUT 3: LINE-BY-LINE FORM GUIDE ────────────────────────────────────
+
+function generateFormGuide() {
+  const d = getCalcData();
+  document.getElementById('form-guide').style.display = 'block';
+  document.getElementById('guide-btn').textContent = '✓ Guide Generated';
+
+  // Form 1040
+  document.getElementById('guide-1040').innerHTML = guideTable([
+    ['1a', 'Wages, Salaries, Tips (both W-2s combined)', fmt(d.hTotal + d.wTotal - val('h-side') - val('w-1099')), 'Add Box 1 amounts from all W-2 forms'],
+    ['2b', 'Taxable Interest', fmt(val('invest')), 'From 1099-INT forms'],
+    ['3b', 'Ordinary Dividends', fmt(val('invest')), 'From 1099-DIV forms'],
+    ['7', 'Capital Gain or (Loss)', fmt(val('cg-short')+val('cg-long')), 'From Schedule D Line 21'],
+    ['8', 'Additional Income (Schedule 1)', fmt(val('h-side')+val('w-1099')+val('rental')), 'Attach Schedule 1'],
+    ['9', 'Total Income', fmt(d.gross), 'Sum of Lines 1–8'],
+    ['10', 'Adjustments to Income (Schedule 1)', fmt(d.atl), 'From Schedule 1 Part II'],
+    ['11', 'Adjusted Gross Income (AGI)', fmt(d.agi), 'Line 9 minus Line 10'],
+    ['12', d.useItemized ? 'Itemized Deductions (Schedule A)' : 'Standard Deduction ($29,200 MFJ)', fmt(d.deduction), d.useItemized ? 'From Schedule A Line 17' : 'Check MFJ box'],
+    ['15', 'Taxable Income', fmt(d.taxable), 'Line 11 minus Line 12'],
+    ['16', 'Tax (from Tax Table)', fmt(d.tax), 'Use Tax Table or Tax Computation Worksheet'],
+    ['19', 'Child Tax Credit / Credit for Other Dependents', fmt(document.getElementById('ctc')?.closest('.check-card')?.classList.contains('checked') ? d.numDeps*2000 : 0), 'From Schedule 8812'],
+    ['24', 'Total Tax', fmt(d.netTax), 'Line 16 minus Credits'],
+    ['25a', 'Federal Tax Withheld (W-2 Box 2)', '(From W-2s)', 'Sum Box 2 from all W-2 forms'],
+    ['34', 'Overpayment / Refund', '(Calculate after withholding)', 'Line 25a + 26 minus Line 24'],
+    ['35a', 'Amount Refunded to You', '(From Line 34)', 'Direct deposit or check'],
+  ]);
+
+  // Schedule A
+  if(d.useItemized) {
+    document.getElementById('schedule-a-block').style.display = 'block';
+    document.getElementById('guide-sched-a').innerHTML = guideTable([
+      ['1', 'Medical & Dental Expenses (before 7.5% floor)', fmt(val('med-prem')+val('med-oop')+val('rx')+val('mental')), 'Total medical costs paid out-of-pocket'],
+      ['3', 'Multiply AGI by 7.5%', fmt(d.agi*0.075), 'AGI × 0.075'],
+      ['4', 'Deductible Medical (Line 1 minus Line 3)', fmt(d.medDeductible), 'Only if positive'],
+      ['5b', 'State & Local Real Estate Taxes', fmt(d.saltCapped), 'Broward County property tax bill (max $10k total)'],
+      ['8a', 'Home Mortgage Interest (Form 1098)', fmt(val('mortgage')), 'From your lender\'s Form 1098'],
+      ['8d', 'Mortgage Insurance Premiums', fmt(val('pmi')), 'From Form 1098'],
+      ['11', 'Gifts by Cash or Check', fmt(val('char-cash')+val('daf')), 'Need receipts for all donations'],
+      ['12', 'Gifts of Property (Noncash)', fmt(val('char-noncash')), 'Form 8283 required if >$500'],
+      ['17', 'Total Itemized Deductions', fmt(d.itemized), 'Transfers to Form 1040 Line 12'],
+    ]);
+  }
+
+  // Schedule C
+  if(val('h-side') > 0 || val('w-1099') > 0) {
+    document.getElementById('schedule-c-block').style.display = 'block';
+    const c_income = val('h-side') + val('w-1099');
+    const c_expenses = val('ff-uniform')+val('ff-cert')+val('ff-equip')+val('ff-edu')+val('ff-meals')
+      + val('ins-license')+val('ins-desig')+val('ins-conf')+val('ins-member')+val('ins-homeoffice')+val('ins-subs')
+      + (val('ins-miles')*0.67) + (val('ins-meals')*0.5);
+    document.getElementById('guide-sched-c').innerHTML = guideTable([
+      ['1', 'Gross Receipts / Sales', fmt(c_income), '1099-NEC or 1099-MISC amounts'],
+      ['7', 'Gross Income', fmt(c_income), 'Line 1 minus returns/allowances'],
+      ['10', 'Commissions & Fees', fmt(0), 'Any referral or platform fees paid'],
+      ['18', 'Office Expenses', fmt(val('ins-homeoffice')), 'Supplies, home office portion'],
+      ['22', 'Supplies', fmt(val('ins-subs')+val('ff-equip')), 'Job-related tools and subscriptions'],
+      ['24a', 'Business Meals (50%)', fmt(val('ins-meals')*0.5), 'Only 50% is deductible'],
+      ['27a', 'Other Expenses', fmt(val('ff-cert')+val('ins-license')+val('ins-desig')+val('ins-conf')+val('ins-member')), 'Licenses, certifications, professional dues'],
+      ['28', 'Total Expenses', fmt(c_expenses), 'Sum of all Lines 8–27'],
+      ['31', 'Net Profit / (Loss)', fmt(c_income - c_expenses), 'Transfers to Schedule 1 Line 3'],
+    ]);
+  }
+
+  // Schedule D
+  if(val('cg-short') > 0 || val('cg-long') > 0 || val('cap-loss') > 0) {
+    document.getElementById('schedule-d-block').style.display = 'block';
+    document.getElementById('guide-sched-d').innerHTML = guideTable([
+      ['1b', 'Short-Term Totals (from 1099-B)', fmt(val('cg-short')), 'Held 1 year or less — taxed as ordinary income'],
+      ['8b', 'Long-Term Totals (from 1099-B)', fmt(val('cg-long')), 'Held more than 1 year — lower tax rates'],
+      ['21', 'Net Capital Loss Carryover Applied', fmt(val('cap-loss')), 'Up to $3,000/yr deductible against ordinary income'],
+      ['16', 'Combine Short + Long Term Net', fmt(val('cg-short')+val('cg-long')-val('cap-loss')), 'Transfers to Form 1040 Line 7'],
+    ]);
+  }
+
+  // Schedule E / Rental
+  if(val('rental') > 0 || val('ins-homeoffice') > 0) {
+    document.getElementById('schedule-e-block').style.display = 'block';
+    document.getElementById('guide-sched-e').innerHTML = guideTable([
+      ['3', 'Rents Received', fmt(val('rental')), 'All rental income collected during year'],
+      ['12', 'Mortgage Interest (rental property)', '(Enter separately)', 'Only the portion allocated to rental property'],
+      ['18', 'Depreciation (Form 4562)', '(Calculate separately)', 'Typically 1/27.5 of property value per year'],
+      ['26', 'Net Rental Income / (Loss)', '(After expenses)', 'Transfers to Form 1040 Schedule 1 Line 5'],
+      ['8829-1', 'Home Office — Area Used Exclusively for Work', fmt(val('ins-homeoffice')), 'Square footage of home office ÷ total home sq ft'],
+      ['8829-7', 'Home Office Deduction', fmt(val('ins-homeoffice')), 'Pro-rated home expenses × business percentage'],
+    ]);
+  }
+}
+
+function guideTable(rows) {
+  return `<table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+    <tr style="background:rgba(201,168,76,0.08);">
+      <th style="padding:7px 10px;text-align:left;color:#8faabf;font-weight:600;font-size:0.72rem;letter-spacing:0.8px;text-transform:uppercase;width:60px;">Line</th>
+      <th style="padding:7px 10px;text-align:left;color:#8faabf;font-weight:600;font-size:0.72rem;letter-spacing:0.8px;text-transform:uppercase;">Description</th>
+      <th style="padding:7px 10px;text-align:right;color:#8faabf;font-weight:600;font-size:0.72rem;letter-spacing:0.8px;text-transform:uppercase;width:100px;">Amount</th>
+      <th style="padding:7px 10px;text-align:left;color:#8faabf;font-weight:600;font-size:0.72rem;letter-spacing:0.8px;text-transform:uppercase;">Notes</th>
+    </tr>
+    ${rows.map(([line,desc,amt,note]) => `
+    <tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
+      <td style="padding:6px 10px;font-family:'DM Mono',monospace;font-size:0.75rem;color:#c9a84c;">${line}</td>
+      <td style="padding:6px 10px;color:#c8d4e8;">${desc}</td>
+      <td style="padding:6px 10px;text-align:right;font-family:'DM Mono',monospace;color:#e8c97a;">${amt}</td>
+      <td style="padding:6px 10px;color:#7a8ba0;font-size:0.75rem;">${note}</td>
+    </tr>`).join('')}
+  </table>`;
+}
+
+function generateAll() {
+  generatePDFPreview();
+  generateImportFile();
+  generateFormGuide();
+  // Scroll to top of panel
+  document.querySelector('#panel-7').scrollIntoView({behavior:'smooth'});
+}
+
+// Initialize
+syncSidebar();
+</script>
+</body>
+</html>
